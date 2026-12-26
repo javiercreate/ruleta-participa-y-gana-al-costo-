@@ -28,8 +28,8 @@ npm run dev
 - La base de datos local se crea sola en el primer uso, con los premios iniciales.
 - Para borrar los datos de prueba: detén el servidor y elimina la carpeta `.wrangler/state`.
 
-Prueba rápida del dueño: en `/admin` entra con la clave, edita un premio, revisa «Participantes»,
-descarga el CSV y mira el «Código QR».
+Prueba rápida del dueño: en `/admin` entra con la clave, edita un premio, revisa «Participantes»
+(editar, reiniciar giros o eliminar a una persona), descarga el CSV y mira el «Código QR».
 
 ## 2. Reglas implementadas
 
@@ -49,6 +49,10 @@ descarga el CSV y mira el «Código QR».
 - **Equilibrio por persona:** si alguien jugó en días anteriores y no ganó nada, su probabilidad de
   ticket o ronda extra sube un poco (hasta +45 % según los días seguidos sin ganar). Si ya ganó un
   producto, su probabilidad de producto baja a la mitad durante 7 días.
+- **Acciones por participante:** en **Participantes**, cada fila permite editar nombre y teléfono,
+  reiniciar los giros de hoy (vuelve a tener sus giros base; los premios ya ganados quedan en el
+  historial) o eliminar a esa persona con confirmación (borra su registro, sus giros y sus premios)
+  sin tocar a los demás. No se permite un teléfono que ya use otro participante.
 - **Fin:** al agotar los giros la ruleta queda bloqueada; al día siguiente el mismo teléfono vuelve a
   tener sus 2 giros. Volver a escanear el QR el mismo día no da giros nuevos.
 - **Datos y seguridad:** todo el acceso a datos pasa por las Functions. Las sesiones usan cookies

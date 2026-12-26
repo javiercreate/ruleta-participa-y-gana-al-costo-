@@ -25,6 +25,8 @@
   let avisoTimer = null;
   let buscarTimer = null;
   let participantesCargados = false;
+  let participantesData = null;
+  let editandoId = null;
 
   /* ---------------------------------------------------------------- */
   /* Utilidades                                                       */
@@ -164,6 +166,8 @@
       // Aunque falle la petición, se oculta el panel en este navegador.
     }
     participantesCargados = false;
+    participantesData = null;
+    editandoId = null;
     lastOverview = null;
     ocultarAviso('#error-login');
     mostrarLogin();
@@ -362,6 +366,7 @@
   /* ---------------------------------------------------------------- */
 
   function renderParticipantes(data) {
+    participantesData = data;
     const resumen = $('#participantes-resumen');
     if (!data.total) {
       resumen.textContent = 'Todavía no hay participantes registrados.';
@@ -381,6 +386,7 @@
 
     const filas = data.participantes
       .map((p) => {
+        const editando = p.id === editandoId;
         let premiosHtml = '—';
         if (p.premios && p.premios.length) {
           premiosHtml = p.premios
@@ -394,13 +400,28 @@
             })
             .join('');
         }
+        const celdaNombre = editando
+          ? '<input class="campo-mini" data-campo="nombre" type="text" maxlength="60" value="' +
+            esc(p.nombre) + '" aria-label="Nombre">'
+          : esc(p.nombre);
+        const celdaTelefono = editando
+          ? '<input class="campo-mini" data-campo="telefono" type="tel" inputmode="tel" maxlength="25" value="' +
+            esc(p.telefono) + '" aria-label="Teléfono">'
+          : esc(p.telefono);
+        const acciones = editando
+          ? '<button class="btn-admin verde mini" type="button" data-accion="guardar">Guardar</button>' +
+            '<button class="btn-admin mini" type="button" data-accion="cancelar">Cancelar</button>'
+          : '<button class="btn-admin mini" type="button" data-accion="editar">Editar</button>' +
+            '<button class="btn-admin mini" type="button" data-accion="reiniciar">Reiniciar giros</button>' +
+            '<button class="btn-admin peligro mini" type="button" data-accion="eliminar">Eliminar</button>';
         return (
-          '<tr>' +
-          '<td>' + esc(p.nombre) + '</td>' +
-          '<td class="telefono">' + esc(p.telefono) + '</td>' +
+          '<tr data-id="' + esc(p.id) + '">' +
+          '<td>' + celdaNombre + '</td>' +
+          '<td class="telefono">' + celdaTelefono + '</td>' +
           '<td>' + esc(fechaCorta(p.creado_en)) + '</td>' +
           '<td>' + esc(p.giros_totales) + ' en total<br>' + esc(p.giros_hoy) + ' hoy</td>' +
           '<td>' + premiosHtml + '</td>' +
+          '<td><div class="participantes-acciones">' + acciones + '</div></td>' +
           '</tr>'
         );
       })
@@ -408,19 +429,97 @@
 
     cont.innerHTML =
       '<table class="tabla">' +
-      '<thead><tr><th>Nombre</th><th>Teléfono</th><th>Registro</th><th>Giros</th><th>Premios ganados</th></tr></thead>' +
+      '<thead><tr><th>Nombre</th><th>Teléfono</th><th>Registro</th><th>Giros</th><th>Premios ganados</th><th>Acciones</th></tr></thead>' +
       '<tbody>' + filas + '</tbody>' +
       '</table>';
   }
 
+  function participantePorId(id) {
+    if (!participantesData) return null;
+    return participantesData.participantes.find((p) => p.id === id) || null;
+  }
+
   async function cargarParticipantes() {
     ocultarAviso('#error-participantes');
+    editandoId = null;
     const q = $('#buscar-participantes').value.trim();
     $('#participantes-resumen').textContent = 'Cargando participantes…';
     try {
       const data = await api('/api/admin/participants?q=' + encodeURIComponent(q) + '&limit=2000');
       participantesCargados = true;
       renderParticipantes(data);
+    } catch (err) {
+      manejarError(err, '#error-participantes');
+    }
+  }
+
+  function iniciarEdicionParticipante(id) {
+    editandoId = id;
+    ocultarAviso('#error-participantes');
+    renderParticipantes(participantesData);
+    const input = document.querySelector('#tabla-participantes tr[data-id="' + id + '"] [data-campo="nombre"]');
+    if (input) input.focus();
+  }
+
+  async function guardarEdicionParticipante(id) {
+    const p = participantePorId(id);
+    const tr = document.querySelector('#tabla-participantes tr[data-id="' + id + '"]');
+    if (!p || !tr) return;
+    const nombre = tr.querySelector('[data-campo="nombre"]').value.trim();
+    const telefono = tr.querySelector('[data-campo="telefono"]').value.trim();
+    ocultarAviso('#error-participantes');
+    if (nombre.length < 2 || nombre.length > 60) {
+      avisar('Escribe un nombre de 2 a 60 letras.', true, '#error-participantes', false);
+      return;
+    }
+    const digitos = telefono.replace(/\D/g, '');
+    if (digitos.length < 10 || digitos.length > 15) {
+      avisar('Escribe un teléfono válido (solo números, al menos 10 dígitos).', true, '#error-participantes', false);
+      return;
+    }
+    const botones = tr.querySelectorAll('button');
+    botones.forEach((b) => (b.disabled = true));
+    try {
+      await api('/api/admin/participants', { method: 'PUT', body: { id, nombre, telefono } });
+      await cargarParticipantes();
+      avisar('Datos de «' + nombre + '» guardados.');
+    } catch (err) {
+      botones.forEach((b) => (b.disabled = false));
+      manejarError(err, '#error-participantes');
+    }
+  }
+
+  async function reiniciarGirosParticipante(p) {
+    const seguro = window.confirm(
+      '¿Reiniciar los giros de hoy de ' + p.nombre + ' (' + p.telefono + ')?\n\n' +
+        'Podrá volver a girar hoy con sus giros base. Los premios que ya ganó quedan en su historial.'
+    );
+    if (!seguro) return;
+    ocultarAviso('#error-participantes');
+    try {
+      await api('/api/admin/participants', {
+        method: 'POST',
+        body: { id: p.id, accion: 'reiniciar_giros' },
+      });
+      await cargarParticipantes();
+      avisar('Giros de hoy reiniciados para ' + p.nombre + '.');
+    } catch (err) {
+      manejarError(err, '#error-participantes');
+    }
+  }
+
+  async function eliminarParticipante(p) {
+    const seguro = window.confirm(
+      '¿Eliminar a ' + p.nombre + ' (' + p.telefono + ')?\n\n' +
+        'Se borran su registro, sus giros y sus premios de la lista. No se puede deshacer.'
+    );
+    if (!seguro) return;
+    ocultarAviso('#error-participantes');
+    try {
+      await api('/api/admin/participants?id=' + encodeURIComponent(p.id), { method: 'DELETE' });
+      if (editandoId === p.id) editandoId = null;
+      await Promise.all([cargarParticipantes(), cargarOverview()]);
+      avisar('Participante eliminado.');
     } catch (err) {
       manejarError(err, '#error-participantes');
     }
@@ -581,6 +680,37 @@
 
     $('#form-nuevo-premio').addEventListener('submit', agregarPremio);
     $('#form-ajustes').addEventListener('submit', guardarAjustes);
+    $('#tabla-participantes').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-accion]');
+      if (!btn) return;
+      const tr = btn.closest('tr[data-id]');
+      if (!tr) return;
+      const id = Number(tr.dataset.id);
+      const p = participantePorId(id);
+      if (!p) return;
+      const accion = btn.dataset.accion;
+      if (accion === 'editar') {
+        iniciarEdicionParticipante(id);
+      } else if (accion === 'cancelar') {
+        editandoId = null;
+        renderParticipantes(participantesData);
+      } else if (accion === 'guardar') {
+        guardarEdicionParticipante(id);
+      } else if (accion === 'reiniciar') {
+        reiniciarGirosParticipante(p);
+      } else if (accion === 'eliminar') {
+        eliminarParticipante(p);
+      }
+    });
+    $('#tabla-participantes').addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter') return;
+      const input = ev.target.closest('input[data-campo]');
+      if (!input) return;
+      const tr = input.closest('tr[data-id]');
+      if (!tr) return;
+      ev.preventDefault();
+      guardarEdicionParticipante(Number(tr.dataset.id));
+    });
     $('#btn-buscar').addEventListener('click', cargarParticipantes);
     $('#btn-exportar').addEventListener('click', exportarCSV);
     $('#buscar-participantes').addEventListener('input', () => {

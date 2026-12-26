@@ -1064,6 +1064,30 @@ body.admin {
   background: var(--crema);
 }
 
+.btn-admin.mini {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  box-shadow: 0 1px 0 var(--negro);
+}
+
+.participantes-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 128px;
+}
+
+.campo-mini {
+  width: 100%;
+  min-width: 130px;
+  padding: 6px 8px;
+  border: var(--borde);
+  border-radius: 8px;
+  background: var(--blanco);
+  font: inherit;
+  font-weight: 700;
+}
+
 .btn-admin:active {
   transform: translateY(2px);
   box-shadow: none;
@@ -1114,7 +1138,7 @@ body.admin {
 table.tabla {
   width: 100%;
   border-collapse: collapse;
-  min-width: 760px;
+  min-width: 940px;
   font-size: 0.92rem;
 }
 
