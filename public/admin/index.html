@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4ead5">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administrador · Ruleta Alcosto</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="admin">
+  <!-- Inicio de sesión -->
+  <div id="admin-login" class="admin-login" hidden>
+    <div class="marca marca-centrada">
+      <span class="marca-logo" aria-hidden="true">A</span>
+      <span class="marca-texto">
+        <strong>Alcosto</strong>
+        <span>Minimarket</span>
+      </span>
+    </div>
+    <h1>Panel de administrador</h1>
+    <p>Ingresa la clave para ver los premios y los participantes.</p>
+    <form id="form-login" novalidate>
+      <div class="campo">
+        <label for="campo-clave">Clave de administrador</label>
+        <input id="campo-clave" name="password" type="password" autocomplete="current-password"
+               placeholder="Escribe la clave" required>
+      </div>
+      <p id="error-login" class="aviso-error" role="alert" hidden></p>
+      <button id="btn-login" class="btn btn-principal btn-grande" type="submit">Ingresar</button>
+    </form>
+    <p class="ayuda">Acceso solo para el dueño del negocio.</p>
+  </div>
+
+  <!-- Panel -->
+  <div id="admin-app" class="admin-app" hidden>
+    <header class="admin-cabecera">
+      <div>
+        <h1>Panel de administrador</h1>
+        <p class="admin-sub" id="admin-negocio">Ruleta Alcosto</p>
+      </div>
+      <div class="admin-cabecera-acciones">
+        <a class="btn-admin" href="/" target="_blank" rel="noopener">Ver ruleta</a>
+        <button id="btn-logout" class="btn-admin" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <nav class="admin-tabs" aria-label="Secciones del panel">
+      <button class="admin-tab activo" type="button" data-tab="premios">Premios</button>
+      <button class="admin-tab" type="button" data-tab="participantes">Participantes</button>
+      <button class="admin-tab" type="button" data-tab="ajustes">Ajustes</button>
+      <button class="admin-tab" type="button" data-tab="qr">Código QR</button>
+    </nav>
+
+    <p id="aviso-global" class="aviso-admin" role="status" hidden></p>
+
+    <!-- Premios -->
+    <section id="panel-premios" class="admin-panel activo">
+      <div id="admin-stats" class="admin-stats"></div>
+
+      <p class="aviso-admin">
+        Regla fija del juego: en cada grupo de 100 jugadas salen como máximo 5 premios de producto
+        (arroz, refresco o los que marques como «Producto»). Cuando un premio llega a su tope diario,
+        deja de salir y su probabilidad pasa a «Sigue participando».
+      </p>
+
+      <div class="admin-tarjeta">
+        <h2>Premios de la ruleta</h2>
+        <p class="ayuda">
+          Edita el nombre, el tipo, el peso de probabilidad y el tope diario. El peso es relativo:
+          el porcentaje se calcula solo entre todos los premios activos. Cambia los valores y pulsa
+          «Guardar» en cada premio.
+        </p>
+        <p id="error-premios" class="aviso-admin error" role="alert" hidden></p>
+        <div id="lista-premios-admin" class="premio-admin"></div>
+      </div>
+
+      <div class="admin-tarjeta">
+        <h2>Agregar premio</h2>
+        <p class="ayuda">El premio nuevo aparece en la ruleta y en la lista de premios del cliente.</p>
+        <form id="form-nuevo-premio" class="premio-admin" novalidate>
+          <div class="premio-admin-fila">
+            <div class="admin-campo">
+              <label for="nuevo-nombre">Nombre del premio</label>
+              <input id="nuevo-nombre" type="text" maxlength="60" placeholder="Ejemplo: Un café" required>
+            </div>
+            <div class="admin-campo">
+              <label for="nuevo-tipo">Tipo</label>
+              <select id="nuevo-tipo">
+                <option value="ticket">Ticket para la rifa</option>
+                <option value="ronda">Ronda extra (giro)</option>
+                <option value="producto">Producto</option>
+                <option value="nada">Sigue participando</option>
+              </select>
+            </div>
+            <div class="admin-campo">
+              <label for="nuevo-peso">Peso</label>
+              <input id="nuevo-peso" type="number" min="0" max="10000" step="0.1" value="5" required>
+            </div>
+            <div class="admin-campo">
+              <label for="nuevo-tope">Tope diario</label>
+              <input id="nuevo-tope" type="number" min="1" step="1" placeholder="Sin tope">
+            </div>
+            <div class="admin-campo">
+              <label>Estado</label>
+              <label class="check-activo">
+                <input id="nuevo-activo" type="checkbox" checked> Activo
+              </label>
+            </div>
+          </div>
+          <p id="error-nuevo-premio" class="aviso-admin error" role="alert" hidden></p>
+          <div>
+            <button class="btn-admin verde" type="submit">Agregar premio</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Participantes -->
+    <section id="panel-participantes" class="admin-panel">
+      <div class="admin-tarjeta">
+        <h2>Participantes registrados</h2>
+        <p class="ayuda" id="participantes-resumen">Cargando participantes…</p>
+        <div class="buscador">
+          <input id="buscar-participantes" type="search" maxlength="60"
+                 placeholder="Buscar por nombre o teléfono" autocomplete="off">
+          <button id="btn-buscar" class="btn-admin" type="button">Buscar</button>
+          <button id="btn-exportar" class="btn-admin verde" type="button">Descargar CSV</button>
+        </div>
+        <p id="error-participantes" class="aviso-admin error" role="alert" hidden></p>
+        <div id="tabla-participantes" class="tabla-scroll"></div>
+      </div>
+    </section>
+
+    <!-- Ajustes -->
+    <section id="panel-ajustes" class="admin-panel">
+      <div class="admin-tarjeta">
+        <h2>Ajustes del juego</h2>
+        <p class="ayuda">
+          Estos textos y límites se aplican a todos los clientes sin tocar código.
+        </p>
+        <form id="form-ajustes" novalidate>
+          <div class="admin-form-grid">
+            <div class="admin-campo">
+              <label for="ajuste-negocio">Nombre del negocio (se muestra en el registro)</label>
+              <input id="ajuste-negocio" type="text" maxlength="80" required>
+            </div>
+            <div class="admin-campo">
+              <label for="ajuste-sorteo">Nombre del sorteo (texto editable)</label>
+              <input id="ajuste-sorteo" type="text" maxlength="80" required>
+            </div>
+            <div class="admin-campo">
+              <label for="ajuste-giros-base">Giros base por día y por teléfono</label>
+              <input id="ajuste-giros-base" type="number" min="1" max="10" step="1" required>
+            </div>
+            <div class="admin-campo">
+              <label for="ajuste-max-giros">Máximo de giros por día y por teléfono (incluye rondas extra)</label>
+              <input id="ajuste-max-giros" type="number" min="1" max="30" step="1" required>
+            </div>
+          </div>
+          <p id="error-ajustes" class="aviso-admin error" role="alert" hidden></p>
+          <div style="margin-top: 14px;">
+            <button id="btn-guardar-ajustes" class="btn-admin verde" type="submit">Guardar ajustes</button>
+          </div>
+        </form>
+        <p class="ayuda" style="margin-top: 14px; margin-bottom: 0;">
+          Los giros se cuentan en el servidor por número de teléfono y por día (hora de Venezuela).
+          Si alguien participó antes y no ganó nada, su probabilidad de ganar un ticket o una ronda
+          extra sube un poco. Si ya ganó un producto, su probabilidad de producto baja durante 7 días.
+        </p>
+      </div>
+    </section>
+
+    <!-- Código QR -->
+    <section id="panel-qr" class="admin-panel">
+      <div class="admin-tarjeta qr-zona">
+        <h2>Código QR para tus clientes</h2>
+        <p class="ayuda" style="margin-bottom: 4px;">
+          Muéstrale este código al cliente después de su compra. Al escanearlo se abre la ruleta
+          en su celular.
+        </p>
+        <div id="qr-contenedor" class="qr-caja"></div>
+        <p id="qr-url" class="qr-url"></p>
+        <div class="qr-acciones admin-cabecera-acciones">
+          <button id="btn-imprimir-qr" class="btn-admin verde" type="button">Imprimir QR</button>
+          <a id="enlace-ruleta" class="btn-admin" href="/" target="_blank" rel="noopener">Abrir la ruleta</a>
+        </div>
+        <p class="ayuda" style="margin-bottom: 0;">
+          El enlace se toma de la dirección donde está abierto este panel. Si publicas la app en
+          Cloudflare Pages, abre el panel con la dirección pública para generar el QR correcto.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Copia este archivo como .dev.vars para correr en local.
+# Elige una clave de administrador para tu prueba local.
+ADMIN_PASSWORD=cambia-esta-clave-local
+# Opcional: secreto aparte para firmar las sesiones de los clientes.
+# SESSION_SECRET=cambia-este-secreto-local

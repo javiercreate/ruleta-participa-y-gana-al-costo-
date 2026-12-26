@@ -1,0 +1,16 @@
+{
+  "name": "ruleta-participa-y-gana-al-costo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ruleta promocional móvil para Contreras Alcosto Minimarket (Cloudflare Pages + D1).",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:local": "wrangler d1 execute ruleta-alcosto --local --file=./schema.sql",
+    "db:remote": "wrangler d1 execute ruleta-alcosto --remote --file=./schema.sql",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

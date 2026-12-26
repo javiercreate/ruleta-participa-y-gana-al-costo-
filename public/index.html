@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Participa en la ruleta de Contreras Alcosto Minimarket y gana premios y tickets para la rifa.">
+  <title>Alcosto · ¡Participa y gana!</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="cliente">
+  <div id="pantalla-cargando" class="pantalla pantalla-cargando activa" aria-live="polite">
+    <div class="marca marca-centrada">
+      <span class="marca-logo" aria-hidden="true">A</span>
+      <span class="marca-texto">
+        <strong>Alcosto</strong>
+        <span>Minimarket</span>
+      </span>
+    </div>
+    <div class="cargando-puntos" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="cargando-texto">Cargando la ruleta…</p>
+  </div>
+
+  <main id="app" class="app">
+    <!-- 1. REGISTRO -->
+    <section id="pantalla-registro" class="pantalla" aria-labelledby="titulo-registro">
+      <header class="cabecera-marca">
+        <div class="marca">
+          <span class="marca-logo" aria-hidden="true">A</span>
+          <span class="marca-texto">
+            <strong class="js-negocio-corto">Alcosto</strong>
+            <span class="js-negocio">Contreras Alcosto Minimarket</span>
+          </span>
+        </div>
+      </header>
+
+      <div class="contenido-registro">
+        <h1 id="titulo-registro" class="titulo-grande">¡Participa y gana!</h1>
+        <p class="texto-registro">
+          Regístrate y prueba tu suerte. Tienes <strong id="texto-giros-base">2</strong> giros.
+        </p>
+
+        <form id="form-registro" class="formulario" novalidate>
+          <div class="campo">
+            <label for="campo-nombre">Nombre</label>
+            <input id="campo-nombre" name="nombre" type="text" inputmode="text" autocomplete="name"
+                   maxlength="60" placeholder="Escribe tu nombre" required>
+          </div>
+          <div class="campo">
+            <label for="campo-telefono">Teléfono</label>
+            <input id="campo-telefono" name="telefono" type="tel" inputmode="numeric" autocomplete="tel"
+                   maxlength="20" placeholder="Ejemplo: 0412 000 0000" required>
+          </div>
+
+          <p id="error-registro" class="aviso-error" role="alert" hidden></p>
+
+          <button id="btn-participar" class="btn btn-principal btn-grande" type="submit">
+            <span class="btn-texto">Participar</span>
+            <span class="btn-cargando" hidden>Guardando…</span>
+          </button>
+        </form>
+
+        <button id="btn-ver-premios-registro" class="btn btn-secundario" type="button">Ver premios</button>
+      </div>
+
+      <footer class="pie-cliente">
+        <p>Al registrarte quedas participando en el <span class="js-sorteo">gran sorteo del jueves</span>.</p>
+      </footer>
+    </section>
+
+    <!-- 2. RULETA -->
+    <section id="pantalla-ruleta" class="pantalla" aria-labelledby="titulo-ruleta">
+      <header class="barra-ruleta">
+        <div class="marca marca-pequena">
+          <span class="marca-logo" aria-hidden="true">A</span>
+          <span class="marca-texto"><strong class="js-negocio-corto">Alcosto</strong></span>
+        </div>
+        <button id="btn-ver-premios-ruleta" class="enlace-boton" type="button">Ver premios</button>
+      </header>
+
+      <h1 id="titulo-ruleta" class="titulo-ruleta">Prueba tu suerte</h1>
+      <p id="contador-giro" class="contador-giro" aria-live="polite">Giro 1 de 2</p>
+
+      <div class="ruleta-zona">
+        <div class="ruleta-marco">
+          <div class="ruleta-puntero" aria-hidden="true"></div>
+          <canvas id="ruleta" class="ruleta-canvas" width="600" height="600"
+                  role="img" aria-label="Ruleta de premios"></canvas>
+          <div class="ruleta-centro" aria-hidden="true">
+            <span>ALCOSTO</span>
+          </div>
+        </div>
+      </div>
+
+      <p id="error-ruleta" class="aviso-error" role="alert" hidden></p>
+
+      <div class="acciones-ruleta">
+        <button id="btn-girar" class="btn btn-principal btn-grande" type="button">Girar</button>
+        <p class="pista-ruleta">Toca <strong>Girar</strong> y descubre tu premio.</p>
+      </div>
+    </section>
+
+    <!-- 3. RESULTADO -->
+    <section id="pantalla-resultado" class="pantalla pantalla-resultado" aria-labelledby="res-titulo">
+      <div id="res-insignia" class="res-insignia" aria-hidden="true">★</div>
+      <h1 id="res-titulo" class="titulo-resultado">¡Ganaste!</h1>
+      <div id="res-premio" class="res-premio">Tu premio</div>
+      <p id="res-texto" class="res-texto">Muéstrale esta pantalla al cajero para reclamar tu premio.</p>
+      <p id="res-giro-info" class="res-giro-info"></p>
+      <button id="btn-res-continuar" class="btn btn-principal btn-grande" type="button">Continuar</button>
+    </section>
+
+    <!-- 4. FIN -->
+    <section id="pantalla-fin" class="pantalla pantalla-fin" aria-labelledby="fin-titulo">
+      <div class="fin-sello" aria-hidden="true">✓</div>
+      <h1 id="fin-titulo" class="titulo-resultado">¡Gracias por participar!</h1>
+      <p id="fin-texto" class="fin-texto">
+        Ya usaste tus 2 giros. Quedas participando en el gran sorteo del jueves.
+      </p>
+      <p class="fin-nota">Vuelve mañana para nuevos giros.</p>
+      <button id="btn-ver-premios-fin" class="btn btn-secundario" type="button">Ver premios</button>
+    </section>
+  </main>
+
+  <!-- Modal de premios -->
+  <div id="modal-premios" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" hidden>
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="modal-titulo">Premios de la ruleta</h2>
+        <button id="btn-cerrar-modal" class="modal-cerrar" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <ul id="lista-premios" class="lista-premios"></ul>
+      <p class="modal-nota">
+        Además, todos los participantes quedan en el <span class="js-sorteo">gran sorteo del jueves</span>.
+      </p>
+      <button id="btn-cerrar-modal-2" class="btn btn-principal btn-mediano" type="button">Entendido</button>
+    </div>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
