@@ -7,7 +7,7 @@ El dueño administra premios, probabilidades, topes diarios y participantes desd
 - **Cliente:** `/`
 - **Administrador:** `/admin`
 - **Tecnología:** sitio estático + Functions de Cloudflare Pages + base de datos D1 (SQLite).
-- **Pendiente de publicar:** el código está listo para subir, pero todavía no se publicó nada.
+- **Publicada en:** https://ruleta-participa-y-gana-al-costo.pages.dev (cada push a `main` publica solo).
 
 ## 1. Correr en local
 
@@ -66,28 +66,31 @@ git push -u origin main
 
 (Si clonas en otra máquina: `git clone https://github.com/javiercreate/ruleta-participa-y-gana-al-costo-.git`.)
 
-## 4. Publicar en Cloudflare Pages (cuando quieras)
+## 4. Publicación en Cloudflare Pages
 
-1. La base D1 `ruleta-alcosto` ya está creada y su `database_id` está en `wrangler.toml`.
+La publicación ya está configurada: el proyecto de Pages está conectado al repositorio y cada push a
+`main` crea un deployment nuevo en https://ruleta-participa-y-gana-al-costo.pages.dev.
+
+Configuración de referencia (ya aplicada):
+
+1. La base D1 `ruleta-alcosto` está creada y su `database_id` está en `wrangler.toml`.
    Para aplicar el esquema a la base remota: `npm run db:remote` (la app también crea las tablas y
    los premios iniciales sola en el primer arranque).
-2. En el panel de Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** y elige el
-   repositorio. Marco de trabajo: *None*. Directorio de salida: `public` (también está en
-   `wrangler.toml`). Sin comando de compilación.
-3. En **Settings → Bindings** verifica que exista el binding D1 `DB` → base `ruleta-alcosto`
-   (si no aparece, agrégalo a mano).
-4. En **Settings → Variables and Secrets** agrega el secreto `ADMIN_PASSWORD` (clave fuerte del dueño).
-   Opcional: `SESSION_SECRET` (secreto aparte para firmar sesiones). Sin `ADMIN_PASSWORD` la app
-   muestra un aviso de configuración y no permite jugar ni entrar al panel.
-5. Abre `https://<tu-proyecto>.pages.dev/admin`, entra con la clave y genera el **Código QR** desde
-   esa dirección pública. Imprímelo o muéstralo en el mostrador.
+2. Proyecto de Pages conectado a Git: marco de trabajo *None*, directorio de salida `public`
+   (también está en `wrangler.toml`), sin comando de compilación.
+3. Binding D1 `DB` → base `ruleta-alcosto` en **Settings → Bindings**.
+4. Secreto `ADMIN_PASSWORD` en **Settings → Variables and Secrets** (opcional: `SESSION_SECRET`).
+   Sin `ADMIN_PASSWORD` la app muestra un aviso de configuración y no permite jugar ni entrar al panel.
+5. Abre https://ruleta-participa-y-gana-al-costo.pages.dev/admin, entra con la clave y genera el
+   **Código QR** desde esa dirección pública. Imprímelo o muéstralo en el mostrador.
 
 Alternativa sin Git: `npm run deploy` (sube `public` y `functions` con Wrangler).
-No publiques hasta haber probado el flujo en local y en tu teléfono.
 
 ## 5. Pendientes y datos por confirmar
 
-- **Logo real:** no se inventó ninguno; se usa la marca tipográfica «Alcosto» con la letra A en verde.
+- **Logo:** se usa el logo circular entregado por el negocio (`public/imagenes/icon-192.png`) en el
+  centro de la ruleta. El encabezado mantiene la marca tipográfica «Alcosto» con la letra A en verde.
+  El banner (`logo-banner.jpg.png`) está guardado sin usar.
 - **Nombre del sorteo:** «gran sorteo del jueves» es editable en **Ajustes**; confírmalo.
 - **«3 tickets para la rifa del jueves»:** se tomó como un premio que entrega 3 tickets. Si son tres
   premios separados o un solo ticket, se cambia el nombre/peso desde **Premios**.
