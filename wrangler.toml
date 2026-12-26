@@ -3,8 +3,7 @@ compatibility_date = "2026-12-01"
 pages_build_output_dir = "public"
 
 # Base de datos D1 (Cloudflare). En local wrangler usa una copia SQLite propia.
-# Al crear la base en Cloudflare, reemplaza database_id por el id real.
 [[d1_databases]]
 binding = "DB"
 database_name = "ruleta-alcosto"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "cbd086b0-4018-4b90-aeb3-576a21315dae"
