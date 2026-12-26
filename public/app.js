@@ -19,7 +19,7 @@
   const state = {
     config: { negocio_nombre: 'Contreras Alcosto Minimarket', sorteo_texto: 'gran sorteo del jueves' },
     premios: [],
-    giros: { usados: 0, total_hoy: 2, disponibles: 0, base: 2, max: 4 },
+    giros: { usados: 0, total_hoy: 2, disponibles: 0, base: 2, max: 3 },
     girando: false,
     premioActual: null,
   };
@@ -215,7 +215,7 @@
         ctx.font = '800 ' + fontSize + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
         ctx.textAlign = voltear ? 'left' : 'right';
         ctx.textBaseline = 'middle';
-        const xTexto = voltear ? -R * 0.9 : R * 0.9;
+        const xTexto = voltear ? -R * 0.94 : R * 0.94;
         const yInicial = -((lineas.length - 1) * lineHeight) / 2;
         for (let j = 0; j < lineas.length; j++) {
           ctx.fillText(lineas[j], xTexto, yInicial + j * lineHeight);
@@ -229,7 +229,7 @@
      * La posición final se calcula para que el centro de ese segmento
      * quede debajo del puntero (arriba).
      */
-    girarHasta(indice, duracion = 4800) {
+    girarHasta(indice, duracion = 7000) {
       return new Promise((resolve) => {
         const n = this.premios.length;
         if (!n) {
@@ -245,11 +245,13 @@
 
         const actual = this.rotacion;
         let delta = ((objetivo - actual) % dosPi + dosPi) % dosPi;
-        delta += dosPi * (5 + Math.floor(Math.random() * 2));
+        // Varias vueltas completas (9 a 11) para que el resultado no se adivine antes de tiempo.
+        delta += dosPi * (9 + Math.floor(Math.random() * 3));
 
         const inicio = actual;
         const t0 = performance.now();
-        const ease = (t) => 1 - Math.pow(1 - t, 4);
+        // Arranca con fuerza y frena poco a poco hasta detenerse.
+        const ease = (t) => 1 - Math.pow(1 - t, 3);
 
         const paso = (ahora) => {
           const p = Math.min(1, (ahora - t0) / duracion);
@@ -445,7 +447,7 @@
         }
       }
       if (ruleta) {
-        await ruleta.girarHasta(data.indice, 4800);
+        await ruleta.girarHasta(data.indice, 7000);
       }
       mostrarResultado(data);
     } catch (err) {

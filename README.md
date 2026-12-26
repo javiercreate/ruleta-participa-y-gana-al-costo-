@@ -36,8 +36,10 @@ descarga el CSV y mira el «Código QR».
 - **Registro antes de girar:** nombre y teléfono (sin cédula). El teléfono se normaliza a solo dígitos.
 - **Conteo de giros en el servidor:** el servidor cuenta los giros por teléfono y por día
   (hora de Venezuela, `America/Caracas`). No depende del navegador ni del caché.
-- **Giros:** 2 base por día; «Una ronda más» suma 1 giro extra, hasta el máximo diario por teléfono
-  (4 por defecto). Ambos valores se editan en **Ajustes**.
+- **Giros:** 2 base por día (por escaneo); «Una ronda más» suma como máximo 1 giro extra y solo se
+  puede ganar una vez al día. El total por teléfono y por día nunca pasa de 3 (giros base + 1 ronda).
+  En **Ajustes** se editan los giros base y el máximo diario (solo puede ser igual a los giros base
+  o 1 más).
 - **Premios iniciales:** «3 tickets para la rifa del jueves» (ticket), «Una ronda más» (giro extra),
   «Un kilo de arroz» (producto), «Un refresco» (producto) y «Sigue participando».
 - **Regla fija 5/100:** en cualquier grupo de 100 jugadas seguidas salen como máximo 5 premios de
@@ -66,12 +68,9 @@ git push -u origin main
 
 ## 4. Publicar en Cloudflare Pages (cuando quieras)
 
-1. Crea la base D1 y copia su `database_id`:
-   ```bash
-   npx wrangler login
-   npx wrangler d1 create ruleta-alcosto
-   ```
-   Reemplaza el `database_id` de ejemplo en `wrangler.toml` por el real.
+1. La base D1 `ruleta-alcosto` ya está creada y su `database_id` está en `wrangler.toml`.
+   Para aplicar el esquema a la base remota: `npm run db:remote` (la app también crea las tablas y
+   los premios iniciales sola en el primer arranque).
 2. En el panel de Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** y elige el
    repositorio. Marco de trabajo: *None*. Directorio de salida: `public` (también está en
    `wrangler.toml`). Sin comando de compilación.
@@ -80,9 +79,7 @@ git push -u origin main
 4. En **Settings → Variables and Secrets** agrega el secreto `ADMIN_PASSWORD` (clave fuerte del dueño).
    Opcional: `SESSION_SECRET` (secreto aparte para firmar sesiones). Sin `ADMIN_PASSWORD` la app
    muestra un aviso de configuración y no permite jugar ni entrar al panel.
-5. Opcional: aplica el esquema a la base remota con `npm run db:remote`. La app también crea las
-   tablas y los premios iniciales sola en el primer arranque.
-6. Abre `https://<tu-proyecto>.pages.dev/admin`, entra con la clave y genera el **Código QR** desde
+5. Abre `https://<tu-proyecto>.pages.dev/admin`, entra con la clave y genera el **Código QR** desde
    esa dirección pública. Imprímelo o muéstralo en el mostrador.
 
 Alternativa sin Git: `npm run deploy` (sube `public` y `functions` con Wrangler).

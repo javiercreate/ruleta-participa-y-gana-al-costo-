@@ -3,6 +3,7 @@ import {
   adminGuard,
   getConfig,
   json,
+  MAX_RONDAS_EXTRA,
   toErrorResponse,
   methodNotAllowed,
 } from '../../../lib/core.js';
@@ -39,11 +40,15 @@ export async function onRequest(context) {
     if (!Number.isInteger(giros_base) || giros_base < 1 || giros_base > 10) {
       throw new ApiError(400, 'giros_invalidos', 'Los giros base por día deben ser un entero entre 1 y 10.');
     }
-    if (!Number.isInteger(max_giros_dia) || max_giros_dia < giros_base || max_giros_dia > 30) {
+    if (
+      !Number.isInteger(max_giros_dia) ||
+      max_giros_dia < giros_base ||
+      max_giros_dia > giros_base + MAX_RONDAS_EXTRA
+    ) {
       throw new ApiError(
         400,
         'max_invalido',
-        'El máximo de giros por día debe ser un entero entre los giros base y 30.'
+        'El máximo de giros por día debe ser igual a los giros base o a los giros base más 1 ronda extra.'
       );
     }
 

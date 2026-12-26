@@ -155,8 +155,8 @@
               <input id="ajuste-giros-base" type="number" min="1" max="10" step="1" required>
             </div>
             <div class="admin-campo">
-              <label for="ajuste-max-giros">Máximo de giros por día y por teléfono (incluye rondas extra)</label>
-              <input id="ajuste-max-giros" type="number" min="1" max="30" step="1" required>
+              <label for="ajuste-max-giros">Máximo de giros por día y por teléfono (giros base o 1 más)</label>
+              <input id="ajuste-max-giros" type="number" min="1" max="11" step="1" required>
             </div>
           </div>
           <p id="error-ajustes" class="aviso-admin error" role="alert" hidden></p>
@@ -166,6 +166,8 @@
         </form>
         <p class="ayuda" style="margin-top: 14px; margin-bottom: 0;">
           Los giros se cuentan en el servidor por número de teléfono y por día (hora de Venezuela).
+          Cada escaneo da los giros base (2 por defecto). El premio «Una ronda más» suma como máximo
+          1 giro extra en el día, así que el total nunca pasa de 3 con la configuración inicial.
           Si alguien participó antes y no ganó nada, su probabilidad de ganar un ticket o una ronda
           extra sube un poco. Si ya ganó un producto, su probabilidad de producto baja durante 7 días.
         </p>

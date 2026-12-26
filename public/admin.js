@@ -487,6 +487,10 @@
       avisar('El máximo de giros por día no puede ser menor que los giros base.', true, '#error-ajustes', false);
       return;
     }
+    if (body.max_giros_dia > body.giros_base + 1) {
+      avisar('El máximo de giros por día solo puede ser igual a los giros base o 1 más (una ronda extra).', true, '#error-ajustes', false);
+      return;
+    }
     const btn = $('#btn-guardar-ajustes');
     btn.disabled = true;
     try {
